@@ -76,7 +76,7 @@ class ConnectionPool
           yield conn
         end
       ensure
-        checkin
+        checkin if conn
       end
     end
   end
@@ -122,9 +122,11 @@ class ConnectionPool
       ::Thread.current[@key]
     else
       conn = @available.pop(timeout:, **kwargs)
-      ::Thread.current[@key] = conn
-      ::Thread.current[@key_count] = 1
-      ::Thread.current[@key_kwargs] = kwargs
+      if conn
+        ::Thread.current[@key] = conn
+        ::Thread.current[@key_count] = 1
+        ::Thread.current[@key_kwargs] = kwargs
+      end
       conn
     end
   end
