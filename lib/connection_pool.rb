@@ -113,6 +113,8 @@ class ConnectionPool
   #     end
   #   end
   def discard_current_connection(&block)
+    return unless ::Thread.current[@key]
+
     ::Thread.current[@discard_key] = block || proc { |conn| conn }
   end
 
