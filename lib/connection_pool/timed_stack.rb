@@ -96,8 +96,14 @@ class ConnectionPool::TimedStack
       @shutdown_block = block
       @resource.broadcast
 
-      shutdown_connections
-      @shutdown_block = nil if reload
+      begin
+        shutdown_connections
+      ensure
+        if reload
+          @shutdown_block = nil
+          @resource.broadcast
+        end
+      end
     end
   end
 
